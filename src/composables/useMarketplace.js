@@ -76,12 +76,11 @@ export function useMarketplace() {
           receivedReviews.length === 0
             ? 0
             : receivedReviews.filter((review) => review.rating >= 4).length / receivedReviews.length
-        const effectiveSuccessCount = leaderboardPeriod.value === 'all' ? villager.successCount : periodSuccessCount
-        const score = effectiveSuccessCount * 10 + goodRate * 20 + averageRating * 4
+        const score = periodSuccessCount * 10 + goodRate * 20 + averageRating * 4
 
         return {
           ...villager,
-          successCount: effectiveSuccessCount,
+          successCount: periodSuccessCount,
           averageRating,
           goodRate,
           score
