@@ -73,6 +73,7 @@ export const seedItems = [
     contact: '王婶 139-3320-6678',
     village: '荷塘村',
     status: '已换出',
+    completedAt: '2026-05-22',
     description: '容量1.5L，烧水正常，适合临时屋或摊位用。',
     photo:
       'https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=900&q=80',

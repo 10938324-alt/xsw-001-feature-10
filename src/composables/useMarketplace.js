@@ -12,6 +12,7 @@ export function useMarketplace() {
   const items = ref(initialState.items)
   const villagers = ref(initialState.villagers)
   const reviews = ref(initialState.reviews)
+  const leaderboardPeriod = ref('all')
 
   watch(
     [items, villagers, reviews],
@@ -34,19 +35,52 @@ export function useMarketplace() {
     reviewCount: reviews.value.length
   }))
 
+  function getPeriodRange(period) {
+    const now = new Date()
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+    if (period === 'week') {
+      const day = today.getDay()
+      const mondayOffset = day === 0 ? -6 : 1 - day
+      const monday = new Date(today)
+      monday.setDate(monday.getDate() + mondayOffset)
+      return { start: monday, end: now }
+    }
+    if (period === 'month') {
+      const firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1)
+      return { start: firstOfMonth, end: now }
+    }
+    return null
+  }
+
+  function isInPeriod(dateStr, range) {
+    if (!range) return true
+    const d = new Date(dateStr)
+    return d >= range.start && d <= range.end
+  }
+
   const leaderboard = computed(() => {
+    const range = getPeriodRange(leaderboardPeriod.value)
+
     return villagers.value
       .map((villager) => {
-        const receivedReviews = reviews.value.filter((review) => review.toVillagerId === villager.id)
+        const periodCompleted = completedItems.value.filter(
+          (item) => item.ownerId === villager.id && isInPeriod(item.completedAt, range)
+        )
+        const periodSuccessCount = periodCompleted.length
+
+        const receivedReviews = reviews.value.filter(
+          (review) => review.toVillagerId === villager.id && isInPeriod(review.createdAt, range)
+        )
         const averageRating = average(receivedReviews.map((review) => review.rating))
         const goodRate =
           receivedReviews.length === 0
             ? 0
             : receivedReviews.filter((review) => review.rating >= 4).length / receivedReviews.length
-        const score = villager.successCount * 10 + goodRate * 20 + averageRating * 4
+        const score = periodSuccessCount * 10 + goodRate * 20 + averageRating * 4
 
         return {
           ...villager,
+          successCount: leaderboardPeriod.value === 'all' ? villager.successCount : periodSuccessCount,
           averageRating,
           goodRate,
           score
@@ -77,7 +111,7 @@ export function useMarketplace() {
         incrementSuccess(item.ownerId)
       }
 
-      return { ...item, status }
+      return { ...item, status, completedAt: status === '已换出' ? new Date().toISOString().slice(0, 10) : item.completedAt }
     })
   }
 
@@ -121,6 +155,7 @@ export function useMarketplace() {
     getOwner,
     getItemAverageRating,
     leaderboard,
+    leaderboardPeriod,
     marketStats
   }
 }

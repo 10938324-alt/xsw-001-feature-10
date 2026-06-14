@@ -19,6 +19,7 @@ const {
   getOwner,
   getItemAverageRating,
   leaderboard,
+  leaderboardPeriod,
   marketStats
 } = useMarketplace()
 
@@ -118,7 +119,7 @@ function handleCreateItem(payload) {
           :villagers="villagers"
           @create="handleCreateItem"
         />
-        <Leaderboard v-else :villagers="leaderboard" />
+        <Leaderboard v-else :villagers="leaderboard" :period="leaderboardPeriod" @update:period="leaderboardPeriod = $event" />
       </aside>
     </main>
   </div>
